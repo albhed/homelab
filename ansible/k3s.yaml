@@ -1,0 +1,37 @@
+- name: Install k3s
+  hosts: control_node
+  become: true
+  vars:
+    kube_user: "{{ lookup('env', 'USER') }}"
+  tasks:
+    - name: Download install script
+      ansible.builtin.get_url:
+        url: https://get.k3s.io
+        dest: /tmp/k3s-install.sh
+        mode: "0755"
+
+    - name: Run install
+      ansible.builtin.command: /tmp/k3s-install.sh
+      args:
+        creates: /usr/local/bin/k3s
+
+    - name: Check k3s is active
+      ansible.builtin.systemd:
+        name: k3s
+        state: started
+        enabled: true
+
+    - name: Create ~/.kube directory
+      ansible.builtin.file:
+        path: "/home/{{ kube_user }}/.kube"
+        state: directory
+        owner: "{{ kube_user }}"
+        mode: "0700"
+
+    - name: Copy kubeconfig for the regular user
+      ansible.builtin.copy:
+        src: /etc/rancher/k3s/k3s.yaml
+        dest: "/home/{{ kube_user }}/.kube/config"
+        remote_src: true
+        owner: "{{ kube_user }}"
+        mode: "0600"

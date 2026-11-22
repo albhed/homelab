@@ -1,0 +1,4 @@
+control_node:
+  hosts:
+    omarchy:
+      ansible_connection: local
