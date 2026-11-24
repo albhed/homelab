@@ -1,0 +1,10 @@
+- hosts: localhost
+  tasks:
+    - ansible.builtin.debug:
+        msg: Initial Setup
+
+- name: Install k3s
+  ansible.builtin.import_playbook: k3s.yaml
+
+- name: Install Argo CD
+  ansible.builtin.import_playbook: argo.yaml

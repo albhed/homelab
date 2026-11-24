@@ -1,5 +1,5 @@
 - name: Install k3s
-  hosts: control_node
+  hosts: localhost
   become: true
   vars:
     kube_user: "{{ lookup('env', 'USER') }}"
@@ -35,3 +35,13 @@
         remote_src: true
         owner: "{{ kube_user }}"
         mode: "0600"
+
+    - name: Install the real kubectl
+      ansible.builtin.package:
+        name: kubectl
+        state: present
+
+    - name: Remove the k3s kubectl symlink (it ignores ~/.kube/config)
+      ansible.builtin.file:
+        path: /usr/local/bin/kubectl
+        state: absent

@@ -1,0 +1,21 @@
+- name: Install Argo CD
+  hosts: localhost
+  vars:
+    argocd_chart_version: "10.18.2"
+  tasks:
+    - name: Install helm
+      become: true
+      ansible.builtin.package:
+        name: helm
+        state: present
+
+    - name: Install or upgrade Argo CD
+      kubernetes.core.helm:
+        name: argocd
+        chart_ref: argo-cd
+        chart_repo_url: https://argoproj.github.io/argo-helm
+        chart_version: "{{ argocd_chart_version }}"
+        release_namespace: argocd
+        create_namespace: true
+        kubeconfig: "{{ lookup('env', 'HOME') }}/.kube/config"
+        wait: true
