@@ -6,8 +6,10 @@
 - name: Install k3s
   ansible.builtin.import_playbook: k3s.yaml
 
+- name: Check secrets are filled in
+  ansible.builtin.import_playbook: secrets.yaml
+
 - name: Install Argo CD
   ansible.builtin.import_playbook: argo.yaml
 
-- name: Check secrets are filled in
-  ansible.builtin.import_playbook: secrets.yaml
+
