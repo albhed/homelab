@@ -6,18 +6,19 @@ metadata:
 spec:
   project: default
   source:
-    repoURL: code.forgejo.org/forgejo-helm   # OCI: senza oci://
+    repoURL: code.forgejo.org/forgejo-helm
     chart: forgejo
     targetRevision: 17.3.4
     helm:
       valuesObject:
         strategy:
-          type: Recreate          # SQLite: un solo pod alla volta
+          type: Recreate
         persistence:
           size: 10Gi
           annotations:
             argocd.argoproj.io/sync-options: Prune=false,Delete=false
-        gitea:                    # il chart usa ancora questa chiave
+            cert-manager.io/cluster-issuer: letsencrypt
+        gitea:
           admin:
             existingSecret: forgejo-admin
           config:

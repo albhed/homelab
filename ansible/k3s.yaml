@@ -74,3 +74,7 @@
         name: k3s
         state: restarted
       when: k3s_resolv is changed or k3s_config is changed
+    - name: Resolve homelab domains locally
+      ansible.builtin.lineinfile:
+        path: /etc/hosts
+        line: "127.0.0.1 git.bikanel.dev"
