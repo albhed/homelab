@@ -19,3 +19,15 @@
         create_namespace: true
         kubeconfig: "{{ lookup('env', 'HOME') }}/.kube/config"
         wait: true
+        
+    - name: Apply Argo CD root app
+      ansible.builtin.command:
+        argv:
+          - kubectl
+          - apply
+          - -f
+          - "{{ playbook_dir }}/../argo/root-app.yaml"
+          - --kubeconfig
+          - "{{ lookup('env', 'HOME') }}/.kube/config"
+      register: root_app
+      changed_when: "'unchanged' not in root_app.stdout"
