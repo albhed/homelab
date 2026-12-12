@@ -45,3 +45,32 @@
       ansible.builtin.file:
         path: /usr/local/bin/kubectl
         state: absent
+
+    - name: Create k3s config directory
+      ansible.builtin.file:
+        path: /etc/rancher/k3s
+        state: directory
+        mode: "0755"
+
+    - name: Set DNS resolver for k3s
+      ansible.builtin.copy:
+        dest: /etc/rancher/k3s/resolv.conf
+        content: |
+          nameserver 1.1.1.1
+          nameserver 8.8.8.8
+        mode: "0644"
+      register: k3s_resolv
+
+    - name: Configure k3s
+      ansible.builtin.copy:
+        dest: /etc/rancher/k3s/config.yaml
+        content: |
+          resolv-conf: /etc/rancher/k3s/resolv.conf
+        mode: "0644"
+      register: k3s_config
+
+    - name: Restart k3s if DNS config changed
+      ansible.builtin.systemd:
+        name: k3s
+        state: restarted
+      when: k3s_resolv is changed or k3s_config is changed

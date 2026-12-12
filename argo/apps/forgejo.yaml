@@ -1,0 +1,48 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: forgejo
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: code.forgejo.org/forgejo-helm   # OCI: senza oci://
+    chart: forgejo
+    targetRevision: 17.3.4
+    helm:
+      valuesObject:
+        strategy:
+          type: Recreate          # SQLite: un solo pod alla volta
+        persistence:
+          size: 10Gi
+          annotations:
+            argocd.argoproj.io/sync-options: Prune=false,Delete=false
+        gitea:                    # il chart usa ancora questa chiave
+          admin:
+            existingSecret: forgejo-admin
+          config:
+            server:
+              DOMAIN: git.bikanel.dev
+              ROOT_URL: https://git.bikanel.dev/
+            service:
+              DISABLE_REGISTRATION: true
+        ingress:
+          enabled: true
+          className: traefik
+          hosts:
+            - host: git.bikanel.dev
+              paths:
+                - path: /
+                  pathType: Prefix
+          tls:
+            - secretName: forgejo-tls
+              hosts: [git.bikanel.dev]
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: forgejo
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
