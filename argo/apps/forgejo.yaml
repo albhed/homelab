@@ -17,7 +17,6 @@ spec:
           size: 10Gi
           annotations:
             argocd.argoproj.io/sync-options: Prune=false,Delete=false
-            cert-manager.io/cluster-issuer: letsencrypt
         gitea:
           admin:
             existingSecret: forgejo-admin
@@ -30,6 +29,8 @@ spec:
         ingress:
           enabled: true
           className: traefik
+          annotations:
+            cert-manager.io/cluster-issuer: letsencrypt
           hosts:
             - host: git.bikanel.dev
               paths:
