@@ -42,9 +42,16 @@ spec:
   destination:
     server: https://kubernetes.default.svc
     namespace: forgejo
+  ignoreDifferences:
+    - group: apps
+      kind: Deployment
+      name: forgejo
+      jsonPointers:
+        - /spec/replicas
   syncPolicy:
     automated:
       prune: true
       selfHeal: true
     syncOptions:
       - CreateNamespace=true
+      - RespectIgnoreDifferences=true

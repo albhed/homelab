@@ -12,4 +12,7 @@
 - name: Install Argo CD
   ansible.builtin.import_playbook: argo.yaml
 
+- name: Configure backups
+  ansible.builtin.import_playbook: backup.yaml
+
 
