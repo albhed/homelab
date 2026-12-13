@@ -24,6 +24,8 @@ spec:
             server:
               DOMAIN: git.bikanel.dev
               ROOT_URL: https://git.bikanel.dev/
+              SSH_DOMAIN: git.bikanel.dev
+              SSH_PORT: 2222
             service:
               DISABLE_REGISTRATION: true
         ingress:
@@ -39,6 +41,11 @@ spec:
           tls:
             - secretName: forgejo-tls
               hosts: [git.bikanel.dev]
+        service:
+          ssh:
+            type: LoadBalancer
+            port: 2222
+            clusterIP: ""
   destination:
     server: https://kubernetes.default.svc
     namespace: forgejo
